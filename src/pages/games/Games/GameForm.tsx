@@ -10,6 +10,7 @@ import {
 import { notifications } from '@mantine/notifications';
 import type { SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { backendErrorMessage } from '../../../utils/apiError.ts';
 import { notifyError } from '../../../utils/notifyError';
 
 interface GameFormData {
@@ -46,8 +47,8 @@ const GameForm = ({
     };
     try {
       await createGame(game);
-    } catch {
-      notifyError();
+    } catch (error) {
+      notifyError(backendErrorMessage(error));
       return;
     }
     notifications.show({
@@ -84,22 +85,28 @@ const GameForm = ({
           />
           <NumberInput
             required
+            allowDecimal={false}
             id="teamSize"
             label={t('games:form.label.teamSize')}
+            max={20}
             min={1}
             name="teamSize"
           />
           <NumberInput
             required
+            allowDecimal={false}
             id="tableSize"
             label={t('games:form.label.tableSize')}
+            max={20}
             min={1}
             name="tableSize"
           />
           <NumberInput
             required
+            allowDecimal={false}
             id="numberOfRounds"
             label={t('games:form.label.numberOfRounds')}
+            max={50}
             min={1}
             name="numberOfRounds"
           />

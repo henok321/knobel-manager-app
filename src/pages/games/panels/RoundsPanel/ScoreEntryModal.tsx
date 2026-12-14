@@ -84,6 +84,8 @@ const ScoreEntryModal = ({
             key={player.id}
             defaultValue={initialScores[player.id]}
             label={`${player.name} (${teamName(teams, player.teamId)})`}
+            allowDecimal={false}
+            max={2147483647}
             min={0}
             placeholder={t('gameDetail:rounds.scorePlaceholder')}
             onChange={(value) =>
