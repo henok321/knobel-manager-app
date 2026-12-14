@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "packageManager": "pnpm@12.27.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=26.0.0 <27.0.0",
     "pnpm": ">=11.0.0"
@@ -28,38 +28,38 @@
     "*": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
   },
   "dependencies": {
-    "@mantine/core": "^9.9.0",
-    "@mantine/hooks": "^9.9.0",
-    "@mantine/modals": "^9.9.0",
-    "@mantine/notifications": "^9.9.0",
+    "@mantine/core": "^9.9.1",
+    "@mantine/hooks": "^9.9.1",
+    "@mantine/modals": "^9.9.1",
+    "@mantine/notifications": "^9.9.1",
     "@reduxjs/toolkit": "^2.16.0",
-    "@tabler/icons-react": "^3.56.0",
-    "firebase": "^13.4.0",
-    "i18next": "^27.2.11",
+    "@tabler/icons-react": "^3.58.0",
+    "firebase": "^13.5.0",
+    "i18next": "^27.2.12",
     "i18next-browser-languagedetector": "^8.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
     "react-redux": "^9.3.1",
-    "react-router": "^8.5.3"
+    "react-router": "^8.5.4"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.5",
-    "@biomejs/biome": "^2.6.10",
-    "@playwright/test": "^1.65.2",
+    "@babel/core": "^8.1.7",
+    "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.66.0",
     "@rolldown/plugin-babel": "^0.3.2",
     "@rtk-query/codegen-openapi": "^2.2.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "husky": "^9.1.7",
-    "i18next-cli": "^1.97.0",
-    "knip": "^6.53.0",
+    "i18next-cli": "^1.98.0",
+    "knip": "^6.56.0",
     "lint-staged": "^17.7.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2",
+    "vite": "^8.4.3",
     "vite-plugin-mkcert": "^2.1.0"
   }
 }
