@@ -28,3 +28,15 @@ export const buildRoundOptions = (
 };
 
 export type RoundTable = Table & { roundNumber?: number };
+
+export const withRoundNumbers = (
+  tables: Table[],
+  rounds: GameRound[] = [],
+): RoundTable[] => {
+  const roundNumbers = roundNumberById(rounds);
+
+  return tables.map((table) => ({
+    ...table,
+    roundNumber: roundNumbers.get(table.roundId),
+  }));
+};

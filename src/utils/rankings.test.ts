@@ -3,9 +3,12 @@ import { describe, it } from 'node:test';
 import type { Player, Score, Table, Team } from '../store/api.gen.ts';
 import {
   aggregateScoresFromTables,
+  isMedalRank,
   mapPlayersToRankings,
   mapTeamsToRankings,
+  tablesForRound,
 } from './rankings.ts';
+import { withRoundNumbers } from './rounds.ts';
 
 const player = (id: number, teamId: number, name: string): Player => ({
   id,
@@ -101,9 +104,9 @@ describe('mapPlayersToRankings', () => {
     });
 
     assert.deepStrictEqual(result, [
-      { id: 200, name: 'Cara', teamName: 'Beta', totalScore: 12 },
-      { id: 100, name: 'Ann', teamName: 'Alpha', totalScore: 8 },
-      { id: 101, name: 'Bob', teamName: 'Alpha', totalScore: 0 },
+      { id: 200, name: 'Cara', teamName: 'Beta', totalScore: 12, rank: 1 },
+      { id: 100, name: 'Ann', teamName: 'Alpha', totalScore: 8, rank: 2 },
+      { id: 101, name: 'Bob', teamName: 'Alpha', totalScore: 0, rank: 3 },
     ]);
   });
 
@@ -129,8 +132,8 @@ describe('mapTeamsToRankings', () => {
     assert.deepStrictEqual(
       mapTeamsToRankings([teamA, teamB], { 100: 4, 101: 3, 200: 10 }),
       [
-        { id: 2, name: 'Beta', totalScore: 10 },
-        { id: 1, name: 'Alpha', totalScore: 7 },
+        { id: 2, name: 'Beta', totalScore: 10, rank: 1 },
+        { id: 1, name: 'Alpha', totalScore: 7, rank: 2 },
       ],
     );
   });
@@ -139,13 +142,84 @@ describe('mapTeamsToRankings', () => {
     assert.deepStrictEqual(
       mapTeamsToRankings([teamA, teamC], { 100: 5, 101: 2 }),
       [
-        { id: 1, name: 'Alpha', totalScore: 7 },
-        { id: 3, name: 'Gamma', totalScore: 0 },
+        { id: 1, name: 'Alpha', totalScore: 7, rank: 1 },
+        { id: 3, name: 'Gamma', totalScore: 0, rank: 2 },
       ],
     );
   });
 
   it('returns an empty list when there are no teams', () => {
     assert.deepStrictEqual(mapTeamsToRankings([], {}), []);
+  });
+});
+
+describe('ranks', () => {
+  it('gives tied teams the same rank and skips the next one', () => {
+    const teamA = team(1, 'Alpha', [player(100, 1, 'Ann')]);
+    const teamB = team(2, 'Beta', [player(200, 2, 'Cara')]);
+    const teamC = team(3, 'Gamma', [player(300, 3, 'Dan')]);
+
+    const rows = mapTeamsToRankings([teamA, teamB, teamC], {
+      100: 5,
+      200: 5,
+      300: 1,
+    });
+
+    assert.deepStrictEqual(
+      rows.map((row) => [row.name, row.rank]),
+      [
+        ['Alpha', 1],
+        ['Beta', 1],
+        ['Gamma', 3],
+      ],
+    );
+  });
+
+  it('awards no medals when nobody scored', () => {
+    const teamA = team(1, 'Alpha', [player(100, 1, 'Ann')]);
+    const teamB = team(2, 'Beta', [player(200, 2, 'Cara')]);
+
+    const rows = mapTeamsToRankings([teamA, teamB], {});
+
+    assert.deepStrictEqual(
+      rows.map((row) => row.rank),
+      [1, 1],
+    );
+    assert.deepStrictEqual(rows.map(isMedalRank), [false, false]);
+  });
+
+  it('medals the top three rows of a scored ranking', () => {
+    const teams = [1, 2, 3, 4].map((id) =>
+      team(id, `Team ${id}`, [player(id * 100, id, `Player ${id}`)]),
+    );
+
+    const rows = mapTeamsToRankings(teams, { 100: 9, 200: 7, 300: 5, 400: 3 });
+
+    assert.deepStrictEqual(rows.map(isMedalRank), [true, true, true, false]);
+  });
+});
+
+describe('tablesForRound', () => {
+  const rounds = [
+    { id: 10, gameId: 1, roundNumber: 1, status: 'completed' as const },
+    { id: 20, gameId: 1, roundNumber: 2, status: 'completed' as const },
+  ];
+  const tables = withRoundNumbers(
+    [
+      { id: 1, tableNumber: 1, roundId: 10 },
+      { id: 2, tableNumber: 1, roundId: 20 },
+    ],
+    rounds,
+  );
+
+  it('keeps every table without a round filter', () => {
+    assert.equal(tablesForRound(tables).length, 2);
+  });
+
+  it('filters by round number', () => {
+    assert.deepStrictEqual(
+      tablesForRound(tables, 2).map((table) => table.id),
+      [2],
+    );
   });
 });

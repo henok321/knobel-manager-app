@@ -5,7 +5,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 
 import CenterLoader from '../../shared/CenterLoader';
 import { useGetGameQuery, useGetGameTablesQuery } from '../../store/api.ts';
-import { roundNumberById } from '../../utils/rounds.ts';
+import { withRoundNumbers } from '../../utils/rounds.ts';
 import RankingsView from './print-views/RankingsView';
 import ScoreSheetsView from './print-views/ScoreSheetsView';
 import TablePlanView from './print-views/TablePlanView';
@@ -31,11 +31,7 @@ const PrintView = () => {
   );
 
   const teams = game?.teams ?? [];
-  const roundNumbers = roundNumberById(game?.rounds);
-  const tables = (rawTablesData?.tables ?? []).map((table) => ({
-    ...table,
-    roundNumber: roundNumbers.get(table.roundId),
-  }));
+  const tables = withRoundNumbers(rawTablesData?.tables ?? [], game?.rounds);
 
   const viewType = searchParams.get('type') || 'tablePlan';
   const roundNumber = searchParams.get('round');

@@ -7,6 +7,7 @@ import {
   aggregateScoresFromTables,
   mapPlayersToRankings,
   mapTeamsToRankings,
+  tablesForRound,
 } from '../../../utils/rankings.ts';
 import type { RoundTable } from '../../../utils/rounds.ts';
 import PrintHeader from './PrintHeader';
@@ -26,11 +27,9 @@ const RankingsView = ({
 }: RankingsViewProps) => {
   const { t } = useTranslation();
 
-  const relevantTables = roundNumber
-    ? tables.filter((table) => table.roundNumber === roundNumber)
-    : tables;
-
-  const scoresByPlayer = aggregateScoresFromTables(relevantTables);
+  const scoresByPlayer = aggregateScoresFromTables(
+    tablesForRound(tables, roundNumber),
+  );
 
   return (
     <Stack gap="md">
