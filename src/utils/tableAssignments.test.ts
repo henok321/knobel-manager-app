@@ -53,23 +53,12 @@ describe('tableAssignmentsByPlayer', () => {
     assert.deepEqual(assignments, { 10: [{ roundNumber: 2, tableNumber: 7 }] });
   });
 
-  it('falls back to the round id when the round is unknown', () => {
-    const assignments = tableAssignmentsByPlayer(
-      [table(1, 3, 99, [10])],
-      rounds,
+  it('skips tables whose round is unknown', () => {
+    assert.deepEqual(
+      tableAssignmentsByPlayer([table(1, 3, 99, [10])], rounds),
+      {},
     );
-
-    assert.deepEqual(assignments, {
-      10: [{ roundNumber: 99, tableNumber: 3 }],
-    });
-  });
-
-  it('falls back to the round id when the game has no rounds', () => {
-    const assignments = tableAssignmentsByPlayer([table(1, 3, 50, [10])]);
-
-    assert.deepEqual(assignments, {
-      10: [{ roundNumber: 50, tableNumber: 3 }],
-    });
+    assert.deepEqual(tableAssignmentsByPlayer([table(1, 3, 50, [10])]), {});
   });
 });
 

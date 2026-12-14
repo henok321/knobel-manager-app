@@ -22,7 +22,10 @@ export const tableAssignmentsByPlayer = (
     if (!tablePlayers) {
       continue;
     }
-    const tableRoundNumber = roundNumbers.get(table.roundId) ?? table.roundId;
+    const tableRoundNumber = roundNumbers.get(table.roundId);
+    if (tableRoundNumber === undefined) {
+      continue;
+    }
     for (const player of tablePlayers) {
       const id = player.id;
       const score = table.scores?.find(
