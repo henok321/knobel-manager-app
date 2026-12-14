@@ -89,6 +89,7 @@ const GameViewContent = ({ game }: GameViewContentProps) => {
   });
 
   const tablesPerRound = tables.length / game.numberOfRounds;
+  const teamCount = game.teams?.length ?? 0;
 
   const handleStatusTransition = async (newStatus: GameStatus) => {
     const gameRequest: GameUpdateRequest = {
@@ -163,11 +164,11 @@ const GameViewContent = ({ game }: GameViewContentProps) => {
             <Text c="dimmed" size="sm">
               {t('gameDetail:numberOfRounds')}: {game.numberOfRounds}
             </Text>
-            {game.teams?.length && (
+            {teamCount > 0 && (
               <>
                 <Text c="dimmed">•</Text>
                 <Text c="dimmed" size="sm">
-                  {t('gameDetail:numberOfTeams')}: {game.teams.length}
+                  {t('gameDetail:numberOfTeams')}: {teamCount}
                 </Text>
               </>
             )}
