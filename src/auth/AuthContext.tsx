@@ -5,7 +5,13 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { createContext, type ReactNode, useEffect, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { api } from '../store/api.ts';
 import store from '../store/store.ts';
@@ -35,10 +41,15 @@ const AuthContext = createContext<AuthContextValue>({
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const previousUid = useRef<string | null>(null);
 
   useEffect(
     () =>
       onAuthStateChanged(firebaseAuth, (currentUser) => {
+        if (currentUser?.uid !== previousUid.current) {
+          previousUid.current = currentUser?.uid ?? null;
+          store.dispatch(api.util.resetApiState());
+        }
         setUser(currentUser);
         setLoading(false);
       }),
