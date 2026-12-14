@@ -15,3 +15,8 @@ export const gameProgress = (game: Game, tables: Table[]) => {
       completed === tables.length,
   };
 };
+
+export const canStart = (game: Game) =>
+  game.status === 'setup' &&
+  game.numberOfRounds > 0 &&
+  (game.rounds?.length ?? 0) === game.numberOfRounds;

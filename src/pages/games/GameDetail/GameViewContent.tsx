@@ -24,7 +24,7 @@ import {
 } from '../../../store/api.ts';
 import { assertNever } from '../../../utils/assertNever';
 import { openConfirmDialog } from '../../../utils/confirmModal.tsx';
-import { gameProgress } from '../../../utils/gameProgress.ts';
+import { canStart, gameProgress } from '../../../utils/gameProgress.ts';
 import {
   statusColor,
   translateGameStatus,
@@ -89,9 +89,6 @@ const GameViewContent = ({ game }: GameViewContentProps) => {
   });
 
   const tablesPerRound = tables.length / game.numberOfRounds;
-
-  const sufficientTeams = game.teamSize <= (game.teams?.length ?? 0);
-  const sufficientRounds = (game.rounds?.length ?? 0) === game.numberOfRounds;
 
   const handleStatusTransition = async (newStatus: GameStatus) => {
     const gameRequest: GameUpdateRequest = {
@@ -188,7 +185,7 @@ const GameViewContent = ({ game }: GameViewContentProps) => {
           <Badge color={statusColor(game.status)} size="lg" variant="filled">
             {translateGameStatus(t, game.status)}
           </Badge>
-          {game.status === 'setup' && sufficientTeams && sufficientRounds && (
+          {canStart(game) && (
             <Button color="cobalt" size="sm" onClick={confirmStartGame}>
               {t('gameDetail:actions.startGame')}
             </Button>
