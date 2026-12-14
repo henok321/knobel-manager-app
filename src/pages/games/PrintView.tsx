@@ -5,6 +5,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 
 import CenterLoader from '../../shared/CenterLoader';
 import { useGetGameQuery, useGetGameTablesQuery } from '../../store/api.ts';
+import { httpStatus } from '../../utils/apiError.ts';
 import { withRoundNumbers } from '../../utils/rounds.ts';
 import RankingsView from './print-views/RankingsView';
 import ScoreSheetsView from './print-views/ScoreSheetsView';
@@ -20,10 +21,11 @@ const PrintView = () => {
   const numericGameId = Number(gameIdParam);
   const skip = Number.isNaN(numericGameId);
 
-  const { data: gameData, isLoading } = useGetGameQuery(
-    { gameId: numericGameId },
-    { skip },
-  );
+  const {
+    data: gameData,
+    isLoading,
+    error,
+  } = useGetGameQuery({ gameId: numericGameId }, { skip });
   const game = gameData?.game;
   const { data: rawTablesData } = useGetGameTablesQuery(
     { gameId: numericGameId },
@@ -41,10 +43,14 @@ const PrintView = () => {
   }
 
   if (!game) {
+    const notFound = skip || httpStatus(error) === 404;
+
     return (
       <Container py="md">
         <Text c="red" size="xl">
-          {t('gameDetail:notFound')}
+          {notFound
+            ? t('gameDetail:notFound')
+            : t('common:actions.errorOccurred')}
         </Text>
       </Container>
     );
