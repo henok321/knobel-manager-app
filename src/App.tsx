@@ -25,9 +25,9 @@ const PrintView = lazy(() => import('./pages/games/PrintView.tsx'));
 
 const App = () => (
   <Provider store={store}>
-    <ErrorBoundary>
-      <AuthProvider>
-        <MantineProvider defaultColorScheme="auto" theme={theme}>
+    <AuthProvider>
+      <MantineProvider defaultColorScheme="auto" theme={theme}>
+        <ErrorBoundary>
           <ModalsProvider>
             <Notifications position="top-right" />
             <BrowserRouter>
@@ -50,9 +50,9 @@ const App = () => (
               </Suspense>
             </BrowserRouter>
           </ModalsProvider>
-        </MantineProvider>
-      </AuthProvider>
-    </ErrorBoundary>
+        </ErrorBoundary>
+      </MantineProvider>
+    </AuthProvider>
   </Provider>
 );
 
