@@ -24,6 +24,7 @@ import {
 } from '../../../store/api.ts';
 import { assertNever } from '../../../utils/assertNever';
 import { openConfirmDialog } from '../../../utils/confirmModal.tsx';
+import { gameProgress } from '../../../utils/gameProgress.ts';
 import {
   statusColor,
   translateGameStatus,
@@ -77,25 +78,15 @@ const GameViewContent = ({ game }: GameViewContentProps) => {
     getInitialValueInEffect: false,
   });
 
-  const completedTables = tables.filter(
-    (table) =>
-      table.players?.length &&
-      (table.scores?.reduce((sum, score) => sum + score.score, 0) ?? 0) > 0,
-  ).length;
-
-  const completedTablesInPercentage = tables.length
-    ? (100 * completedTables) / tables.length
-    : 0;
+  const { completed, total, percentage, canComplete } = gameProgress(
+    game,
+    tables,
+  );
 
   const scoreProgressLabel = t('gameDetail:actions.scoreProgress', {
-    completed: completedTables,
-    total: tables.length,
+    completed,
+    total,
   });
-
-  const canComplete =
-    game.status === 'in_progress' &&
-    completedTables > 0 &&
-    completedTables === tables.length;
 
   const tablesPerRound = tables.length / game.numberOfRounds;
 
@@ -221,7 +212,7 @@ const GameViewContent = ({ game }: GameViewContentProps) => {
         <Tooltip label={scoreProgressLabel}>
           <Progress
             aria-label={scoreProgressLabel}
-            value={completedTablesInPercentage}
+            value={percentage}
             size="xl"
           />
         </Tooltip>

@@ -10,6 +10,7 @@ import {
 import { IconCheck, IconClock } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { Table, Team } from '../../../../store/api.gen.ts';
+import { isTableScored } from '../../../../utils/gameProgress.ts';
 import { teamName } from '../../../../utils/teamName.ts';
 
 interface RoundTableCardProps {
@@ -26,7 +27,7 @@ const RoundTableCard = ({
   onEditScores,
 }: RoundTableCardProps) => {
   const { t } = useTranslation();
-  const hasScores = (table.scores?.length ?? 0) > 0;
+  const hasScores = isTableScored(table);
 
   return (
     <Card padding="lg">
