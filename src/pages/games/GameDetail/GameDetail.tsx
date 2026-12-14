@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router';
 import CenterLoader from '../../../shared/CenterLoader';
 import Layout from '../../../shared/layout/Layout.tsx';
 import { useGetGameQuery, useGetGameTablesQuery } from '../../../store/api.ts';
+import { httpStatus } from '../../../utils/apiError.ts';
 import GameViewContent from './GameViewContent';
 
 const GameDetail = () => {
@@ -12,7 +13,7 @@ const GameDetail = () => {
   const { t } = useTranslation();
   const gameId = Number(gameIdParam);
 
-  const { data, isLoading } = useGetGameQuery(
+  const { data, isLoading, error } = useGetGameQuery(
     { gameId },
     {
       skip: Number.isNaN(gameId),
@@ -26,11 +27,15 @@ const GameDetail = () => {
   }
 
   if (!game) {
+    const notFound = Number.isNaN(gameId) || httpStatus(error) === 404;
+
     return (
       <Layout>
         <Container py="md">
           <Text c="red" size="xl">
-            {t('gameDetail:notFound')}
+            {notFound
+              ? t('gameDetail:notFound')
+              : t('common:actions.errorOccurred')}
           </Text>
         </Container>
       </Layout>
