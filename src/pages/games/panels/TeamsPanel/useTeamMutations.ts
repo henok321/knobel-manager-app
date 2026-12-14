@@ -37,9 +37,7 @@ export const useTeamMutations = (
     }
   };
 
-  // A 409 means either "tables are assigned" or "the game already started",
-  // and a stale panel cannot tell them apart - so refetch the game and let the
-  // reset itself report which one it was.
+  // A 409 is either "tables assigned" or "already started"; let the reset say which.
   const reportMutationError = (
     error: unknown,
     retry: (() => Promise<void>) | null,

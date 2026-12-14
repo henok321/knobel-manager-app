@@ -33,8 +33,7 @@ const AuditPanel = ({ game }: AuditPanelProps) => {
     gameId: game.id,
   });
 
-  // 403 (not an owner) and 404 (game gone, never owned) both mean the caller cannot see this
-  // trail — nothing to show, which is not the same as something going wrong.
+  // 403 and 404 both mean "cannot see this trail", not something going wrong.
   const status = httpStatus(error);
   const isInaccessible = status === 403 || status === 404;
 

@@ -56,7 +56,6 @@ const RoundsPanel = ({ game }: RoundsPanelProps) => {
     useGetGameTablesQuery({ gameId: game.id });
   const allTables = allTablesData?.tables ?? [];
 
-  const [scoreModalOpen, setScoreModalOpen] = useState(false);
   const [selectedTable, setSelectedTable] = useState<Table | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -183,10 +182,7 @@ const RoundsPanel = ({ game }: RoundsPanelProps) => {
             canEditScores={canEditScores}
             table={table}
             teams={teams}
-            onEditScores={(tableToEdit) => {
-              setSelectedTable(tableToEdit);
-              setScoreModalOpen(true);
-            }}
+            onEditScores={setSelectedTable}
           />
         ))}
       </Stack>
@@ -244,12 +240,12 @@ const RoundsPanel = ({ game }: RoundsPanelProps) => {
 
       {roundsContent()}
 
-      {scoreModalOpen && (
+      {selectedTable && (
         <ScoreEntryModal
           roundNumber={selectedRound}
           table={selectedTable}
           teams={teams}
-          onClose={() => setScoreModalOpen(false)}
+          onClose={() => setSelectedTable(null)}
           onSubmit={handleSubmitScores}
         />
       )}

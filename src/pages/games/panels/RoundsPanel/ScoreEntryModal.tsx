@@ -8,7 +8,7 @@ import { isTableScored } from '../../../../utils/gameProgress.ts';
 import { teamName } from '../../../../utils/teamName.ts';
 
 interface ScoreEntryModalProps {
-  table: Table | null;
+  table: Table;
   teams: Team[];
   roundNumber: number;
   onClose: () => void;
@@ -24,10 +24,6 @@ const ScoreEntryModal = ({
 }: ScoreEntryModalProps) => {
   const { t } = useTranslation();
   const [scores, setScores] = useState<Record<number, number>>({});
-
-  if (!table) {
-    return null;
-  }
 
   const players = table.players || [];
 
