@@ -52,8 +52,11 @@ const RoundsPanel = ({ game }: RoundsPanelProps) => {
   const [resetSetup, { isLoading: resetting }] = useResetGameSetupMutation();
   const [updateScores] = useUpdateScoresMutation();
   const teams = game.teams ?? [];
-  const { data: allTablesData, isLoading: tablesLoading } =
-    useGetGameTablesQuery({ gameId: game.id });
+  const {
+    data: allTablesData,
+    isLoading: tablesLoading,
+    error: tablesError,
+  } = useGetGameTablesQuery({ gameId: game.id });
   const allTables = allTablesData?.tables ?? [];
 
   const [selectedTable, setSelectedTable] = useState<Table | null>(null);
@@ -127,6 +130,15 @@ const RoundsPanel = ({ game }: RoundsPanelProps) => {
             ? t('gameDetail:rounds.generatingTables')
             : t('common:actions.loading')}
         </Text>
+      );
+    }
+
+    if (tablesError) {
+      return (
+        <Alert color="red" title={t('common:actions.error')}>
+          {backendErrorMessage(tablesError) ??
+            t('common:actions.errorOccurred')}
+        </Alert>
       );
     }
 
