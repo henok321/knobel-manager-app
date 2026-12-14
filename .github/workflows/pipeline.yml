@@ -88,9 +88,32 @@ jobs:
             exit 1
           fi
 
+  build:
+    name: Build
+    needs: [lint, test, audit, validate-client]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup project
+        uses: ./.github/actions/setup-project
+
+      - name: Build
+        run: pnpm build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: hosting
+          path: |
+            dist
+            firebase.json
+
   deploy:
     name: Deploy
-    needs: [lint, test, audit, validate-client]
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -100,24 +123,11 @@ jobs:
       cancel-in-progress: true
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup project
-        uses: ./.github/actions/setup-project
-
-      - name: Setup Node (build)
-        uses: actions/setup-node@v7
+      - name: Download build artifact
+        uses: actions/download-artifact@v8
         with:
-          node-version: 26
-
-      - name: Build
-        run: pnpm build
-
-      - name: Setup Node (Firebase CLI)
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
+          name: hosting
+          path: .
 
       - name: Deploy to Firebase (Production)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
