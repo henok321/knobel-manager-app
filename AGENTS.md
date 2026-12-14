@@ -67,7 +67,8 @@ Three-file RTK Query chain: `baseApi.ts` (hand-written) → `api.gen.ts` (genera
   `useTeamMutations.reportMutationError` (reset-confirm + retry).
 - `ScoreEntryModal` must stay conditionally rendered — permanently mounted, it keeps stale per-player state and writes
   the wrong table's score.
-- Round-tables query gates on `isLoading`, not `isFetching` (refetch after saving would blank the cards).
+- `RoundsPanel` derives each round's tables from `getGameTables` and gates on `isLoading`, not `isFetching` (refetch
+  after saving would blank the cards).
 - No local backend? Run `pnpm local:remote` instead of `pnpm local`.
 - `.env.production` is intentionally tracked — CI builds depend on it. `.env.e2e` (Playwright credentials) is untracked.
 - Transitive dep broken upstream → pin in `pnpm-workspace.yaml` `overrides`, not a reinstall.

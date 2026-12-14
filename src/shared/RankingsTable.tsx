@@ -51,7 +51,7 @@ const RankingsTable = ({
       <Table.Tbody>
         {rankings.map((row) => {
           const medal = isMedalRank(row) ? MEDALS[row.rank] : undefined;
-          const fw = row.rank === 1 ? 700 : 400;
+          const fw = isMedalRank(row) && row.rank === 1 ? 700 : 400;
 
           return (
             <Table.Tr

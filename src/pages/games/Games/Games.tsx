@@ -69,7 +69,7 @@ const Games = () => {
   if (isError) {
     return (
       <Layout>
-        <Center h="100vh">
+        <Center py="xl">
           <Text c="red" size="xl">
             {t('common:actions.errorOccurred')}
           </Text>

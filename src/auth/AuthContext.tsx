@@ -46,8 +46,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(
     () =>
       onAuthStateChanged(firebaseAuth, (currentUser) => {
-        if (currentUser?.uid !== previousUid.current) {
-          previousUid.current = currentUser?.uid ?? null;
+        const uid = currentUser?.uid ?? null;
+        if (uid !== previousUid.current) {
+          previousUid.current = uid;
           store.dispatch(api.util.resetApiState());
         }
         setUser(currentUser);
