@@ -182,8 +182,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@grpc/grpc-js': '>=1.13.6'
-  minimatch: '>=10.2.1'
+  '@grpc/grpc-js': '>=1.13.6 <2'
+  minimatch: '>=10.2.1 <12'
   browserslist: 4.29.6
 
 importers:
