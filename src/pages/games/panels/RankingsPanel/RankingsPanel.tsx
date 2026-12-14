@@ -10,10 +10,11 @@ import {
   aggregateScoresFromTables,
   mapPlayersToRankings,
   mapTeamsToRankings,
+  tablesForRound,
 } from '../../../../utils/rankings.ts';
 import {
   buildRoundOptions,
-  roundNumberById,
+  withRoundNumbers,
 } from '../../../../utils/rounds.ts';
 import { tableAssignmentsByPlayer } from '../../../../utils/tableAssignments.ts';
 import ScoreDetailModal from './ScoreDetailModal.tsx';
@@ -30,19 +31,16 @@ const RankingsPanel = ({ game }: RankingsPanelProps) => {
   const [selection, setSelection] = useState<Selection | null>(null);
 
   const teams = game.teams ?? [];
-  const roundNumbers = roundNumberById(game.rounds);
 
   const { data: allTablesData, isLoading: loading } = useGetGameTablesQuery({
     gameId: game.id,
   });
   const allTables = allTablesData?.tables ?? [];
 
-  const filteredTables =
-    selectedRound === 'total'
-      ? allTables
-      : allTables.filter(
-          (table) => roundNumbers.get(table.roundId) === Number(selectedRound),
-        );
+  const filteredTables = tablesForRound(
+    withRoundNumbers(allTables, game.rounds),
+    selectedRound === 'total' ? undefined : Number(selectedRound),
+  );
 
   const allScores = aggregateScoresFromTables(filteredTables);
   const playerRankings = mapPlayersToRankings(teams, allScores);

@@ -1,7 +1,7 @@
 import { Anchor, Table, Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 
-import type { RankingsRow } from '../utils/rankings.ts';
+import { isMedalRank, type RankingsRow } from '../utils/rankings.ts';
 
 const MEDALS: Record<number, string> = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
@@ -49,10 +49,9 @@ const RankingsTable = ({
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
-        {rankings.map((row, index) => {
-          const rank = index + 1;
-          const medal = MEDALS[rank];
-          const fw = rank === 1 ? 700 : 400;
+        {rankings.map((row) => {
+          const medal = isMedalRank(row) ? MEDALS[row.rank] : undefined;
+          const fw = row.rank === 1 ? 700 : 400;
 
           return (
             <Table.Tr
@@ -61,7 +60,7 @@ const RankingsTable = ({
               onClick={onRowSelect ? () => onRowSelect(row) : undefined}
             >
               <Table.Td>
-                <Text fw={fw}>{medal ? `${rank} ${medal}` : rank}</Text>
+                <Text fw={fw}>{medal ? `${row.rank} ${medal}` : row.rank}</Text>
               </Table.Td>
               <Table.Td>
                 {onRowSelect ? (
