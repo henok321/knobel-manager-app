@@ -27,10 +27,8 @@ const PrintView = () => {
     error,
   } = useGetGameQuery({ gameId: numericGameId }, { skip });
   const game = gameData?.game;
-  const { data: rawTablesData } = useGetGameTablesQuery(
-    { gameId: numericGameId },
-    { skip },
-  );
+  const { data: rawTablesData, isLoading: tablesLoading } =
+    useGetGameTablesQuery({ gameId: numericGameId }, { skip });
 
   const teams = game?.teams ?? [];
   const tables = withRoundNumbers(rawTablesData?.tables ?? [], game?.rounds);
@@ -38,7 +36,7 @@ const PrintView = () => {
   const viewType = searchParams.get('type') || 'tablePlan';
   const roundNumber = searchParams.get('round');
 
-  if (isLoading) {
+  if (isLoading || tablesLoading) {
     return <CenterLoader />;
   }
 
