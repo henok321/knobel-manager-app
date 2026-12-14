@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Table, Team } from '../../../../store/api.gen.ts';
+import { isTableScored } from '../../../../utils/gameProgress.ts';
 import { teamName } from '../../../../utils/teamName.ts';
 
 interface ScoreEntryModalProps {
@@ -36,7 +37,7 @@ const ScoreEntryModal = ({
     initialScores[player.id] = existingScore?.score || 0;
   }
 
-  const hasScores = (table.scores?.length ?? 0) > 0;
+  const hasScores = isTableScored(table);
   const title = hasScores
     ? t('gameDetail:rounds.editScoresTitle', { table: table.tableNumber })
     : t('gameDetail:rounds.enterScoresTitle', { table: table.tableNumber });
