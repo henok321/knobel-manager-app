@@ -45,6 +45,7 @@ from the same repo, so the fork guard did not apply. A malicious release could c
 the key when the deploy action calls `npx firebase-tools`.
 
 **Fix:** a `build` job without secrets uploads `dist`. The `deploy` job installs nothing and only deploys the artifact.
+It takes `firebase.json` from the repo, not from the artifact, because its `predeploy` hooks run with the key.
 
 ### 5. Third-party actions were referenced by movable tags
 
