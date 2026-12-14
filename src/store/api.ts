@@ -1,7 +1,5 @@
 import { generatedApi } from './api.gen.ts';
 
-const roundTablesTag = (gameId: number, roundNumber: number) =>
-  `${gameId}:${roundNumber}`;
 const gameTablesTag = (gameId: number) => `game:${gameId}`;
 
 export const api = generatedApi.enhanceEndpoints({
@@ -18,11 +16,6 @@ export const api = generatedApi.enhanceEndpoints({
     getGame: {
       providesTags: (_result, _error, arg) => [
         { type: 'Game', id: arg.gameId },
-      ],
-    },
-    getTables: {
-      providesTags: (_result, _error, arg) => [
-        { type: 'Tables', id: roundTablesTag(arg.gameId, arg.roundNumber) },
       ],
     },
     getGameTables: {
@@ -97,7 +90,6 @@ export const api = generatedApi.enhanceEndpoints({
     },
     updateScores: {
       invalidatesTags: (_result, _error, arg) => [
-        { type: 'Tables', id: roundTablesTag(arg.gameId, arg.roundNumber) },
         { type: 'Tables', id: gameTablesTag(arg.gameId) },
       ],
     },
@@ -107,7 +99,6 @@ export const api = generatedApi.enhanceEndpoints({
 export const {
   useGetGamesQuery,
   useGetGameQuery,
-  useGetTablesQuery,
   useGetGameTablesQuery,
   useCreateGameMutation,
   useUpdateGameMutation,
