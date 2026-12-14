@@ -24,6 +24,7 @@ import {
 import type { Game, Table } from '../../../../store/api.gen.ts';
 import { backendErrorMessage, httpStatus } from '../../../../utils/apiError.ts';
 import { openConfirmDialog } from '../../../../utils/confirmModal.tsx';
+import { notifyError } from '../../../../utils/notifyError.ts';
 import { buildRoundOptions } from '../../../../utils/rounds.ts';
 import RoundTableCard from './RoundTableCard';
 import ScoreEntryModal from './ScoreEntryModal';
@@ -117,7 +118,6 @@ const RoundsPanel = ({ game }: RoundsPanelProps) => {
     if (!selectedTable) {
       return;
     }
-    setError(null);
 
     try {
       await updateScores({
@@ -127,7 +127,7 @@ const RoundsPanel = ({ game }: RoundsPanelProps) => {
         scoresRequest: { scores },
       }).unwrap();
     } catch (err) {
-      setError(backendErrorMessage(err) ?? t('common:actions.errorOccurred'));
+      notifyError(backendErrorMessage(err));
       throw err;
     }
   };
