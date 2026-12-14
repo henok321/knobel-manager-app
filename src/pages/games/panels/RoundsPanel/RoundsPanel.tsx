@@ -9,37 +9,29 @@ import {
   TextInput,
 } from '@mantine/core';
 import { useLocalStorage } from '@mantine/hooks';
-import type { SerializedError } from '@reduxjs/toolkit';
-import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import EmptyStateCard from '../../../../shared/EmptyStateCard';
 import {
   useGetGameTablesQuery,
-  useGetTablesQuery,
   useResetGameSetupMutation,
   useSetupGameMutation,
   useUpdateScoresMutation,
 } from '../../../../store/api';
 import type { Game, Table } from '../../../../store/api.gen.ts';
-import { backendErrorMessage, httpStatus } from '../../../../utils/apiError.ts';
+import { backendErrorMessage } from '../../../../utils/apiError.ts';
 import { openConfirmDialog } from '../../../../utils/confirmModal.tsx';
 import { notifyError } from '../../../../utils/notifyError.ts';
-import { buildRoundOptions } from '../../../../utils/rounds.ts';
+import {
+  buildRoundOptions,
+  roundNumberById,
+} from '../../../../utils/rounds.ts';
 import RoundTableCard from './RoundTableCard';
 import ScoreEntryModal from './ScoreEntryModal';
 
 interface RoundsPanelProps {
   game: Game;
 }
-
-const roundTablesErrorMessage = (
-  error: FetchBaseQueryError | SerializedError | undefined,
-  fallback: string,
-): string | null =>
-  error == null || httpStatus(error) === 404
-    ? null
-    : (backendErrorMessage(error) ?? fallback);
 
 const filterAndSortTables = (tables: Table[], searchQuery: string): Table[] => {
   const query = searchQuery.trim().toLowerCase();
@@ -60,7 +52,8 @@ const RoundsPanel = ({ game }: RoundsPanelProps) => {
   const [resetSetup, { isLoading: resetting }] = useResetGameSetupMutation();
   const [updateScores] = useUpdateScoresMutation();
   const teams = game.teams ?? [];
-  const { data: allTablesData } = useGetGameTablesQuery({ gameId: game.id });
+  const { data: allTablesData, isLoading: tablesLoading } =
+    useGetGameTablesQuery({ gameId: game.id });
   const allTables = allTablesData?.tables ?? [];
 
   const [scoreModalOpen, setScoreModalOpen] = useState(false);
@@ -99,18 +92,13 @@ const RoundsPanel = ({ game }: RoundsPanelProps) => {
   const canEditScores = game.status === 'in_progress';
   const canSetupMatchmaking = game.status === 'setup';
   const hasRounds = (game.rounds?.length || 0) > 0;
-  const isSetupMode = !hasRounds || allTables.length === 0;
+  const isSetupMode = !hasRounds;
   const sufficientTeams = teams.length >= game.tableSize;
+  const roundNumbers = roundNumberById(game.rounds);
 
-  const {
-    data: roundTablesData,
-    isLoading: loading,
-    error: roundTablesError,
-  } = useGetTablesQuery(
-    { gameId: game.id, roundNumber: selectedRound },
-    { skip: isSetupMode },
+  const roundTables = allTables.filter(
+    (table) => roundNumbers.get(table.roundId) === selectedRound,
   );
-  const roundTables = roundTablesData?.tables ?? [];
 
   const handleSubmitScores = async (
     scores: { playerId: number; score: number }[],
@@ -132,12 +120,8 @@ const RoundsPanel = ({ game }: RoundsPanelProps) => {
     }
   };
 
-  const displayError =
-    error ||
-    roundTablesErrorMessage(roundTablesError, t('gameDetail:rounds.error'));
-
   const roundsContent = () => {
-    if (loading || settingUp) {
+    if (tablesLoading || settingUp) {
       return (
         <Text c="dimmed" ta="center">
           {settingUp
@@ -170,7 +154,7 @@ const RoundsPanel = ({ game }: RoundsPanelProps) => {
     }
 
     if (roundTables.length === 0) {
-      return displayError ? null : (
+      return (
         <Card padding="lg">
           <Text c="dimmed" ta="center">
             {t('gameDetail:rounds.noTables')}
@@ -252,9 +236,9 @@ const RoundsPanel = ({ game }: RoundsPanelProps) => {
         </Group>
       )}
 
-      {displayError && (
+      {error && (
         <Alert color="red" title={t('common:actions.error')}>
-          {displayError}
+          {error}
         </Alert>
       )}
 

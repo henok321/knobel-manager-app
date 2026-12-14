@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 
 import CenterLoader from '../../../shared/CenterLoader';
 import Layout from '../../../shared/layout/Layout.tsx';
-import { useGetGameQuery } from '../../../store/api.ts';
+import { useGetGameQuery, useGetGameTablesQuery } from '../../../store/api.ts';
 import GameViewContent from './GameViewContent';
 
 const GameDetail = () => {
@@ -19,6 +19,7 @@ const GameDetail = () => {
     },
   );
   const game = data?.game;
+  useGetGameTablesQuery({ gameId }, { skip: Number.isNaN(gameId) });
 
   if (isLoading) {
     return <CenterLoader />;
