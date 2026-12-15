@@ -151,6 +151,16 @@ injects inline styles.
 Comments that break the one-line rule, a possible stray `0` in the game header, two pieces of state for one modal, and
 a `biome-ignore` that Biome now reports as unused.
 
+## Found in the second review round
+
+- **`index.html` was cached for an hour.** A reload within that hour after a deploy used the old entry chunk, whose
+  lazy chunks were already gone, and showed the crash screen. Everything outside `/assets/**` is now `no-cache`
+  (revalidated, a 304 when unchanged); hashed assets stay immutable.
+- **An older commit could overwrite a newer deploy.** Two merges in quick succession could finish out of order. The
+  production deploy now skips a commit that is no longer the tip of `main`, as the backend pipeline does.
+- **The e2e rankings check expected ranks without ties**, the print view printed empty sheets when the tables failed to
+  load, and `firebase-tools` ran as `latest` next to the deploy key. All fixed.
+
 ## Left out
 
 - **Audit log without pagination.** At 50 teams the log reaches about 1,500 events, each with full `old`/`new` rows, all
