@@ -44,7 +44,9 @@ logic, all with tests.
 from the same repo, so the fork guard did not apply. A malicious release could change `PATH` during the build and read
 the key when the deploy action calls `npx firebase-tools`.
 
-**Fix:** a `build` job without secrets uploads `dist`. The `deploy` job installs nothing and only deploys the artifact.
+**Fix:** a `build` job without secrets uploads `dist`. The `deploy` job runs no project code and only deploys the
+artifact. `firebase-tools` is pinned (`firebaseToolsVersion`) instead of the action's default `latest`; it ships without
+a lockfile, so its transitive dependencies still resolve fresh on every deploy.
 It takes `firebase.json` from the repo, not from the artifact, because its `predeploy` hooks run with the key.
 
 ### 5. Third-party actions were referenced by movable tags
@@ -60,10 +62,8 @@ those tags controls the next deploy.
 Renovate's 7-day wait, which only covers the bumped package. The `>=` overrides always pulled the newest version,
 including future majors.
 
-**Fix (partial):** the overrides are capped at the next major (`>=1.13.6 <2`, `>=10.2.1 <12`; a caret would have
-downgraded `minimatch` 11 → 10 under `glob`). The cooldown is still `0`: the last dependency update locked `vite@8.4.3`
-and `knip@6.56.0`, both younger than pnpm's 24 h default, so restoring it now breaks `--frozen-lockfile`. Delete
-`minimumReleaseAge: 0` once those versions are a day old (from 2026-12-15 on).
+**Fix:** pnpm's default cooldown is back, and the overrides are capped at the next major (`>=1.13.6 <2`,
+`>=10.2.1 <12`; a caret would have downgraded `minimatch` 11 → 10 under `glob`).
 
 ### 7. Score save errors were invisible (`RoundsPanel.tsx:129`)
 
