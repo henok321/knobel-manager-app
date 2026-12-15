@@ -147,8 +147,22 @@ jobs:
           name: hosting
           path: dist
 
-      - name: Deploy to Firebase (Production)
+      - name: Check whether this commit is still the tip of main
+        id: tip
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote_sha=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)
+          if [ "$remote_sha" = "$GITHUB_SHA" ]; then
+            echo "current=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "main has moved on to $remote_sha, skipping the deploy of $GITHUB_SHA"
+            echo "current=false" >>"$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy to Firebase (Production)
+        if: steps.tip.outputs.current == 'true'
         uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0.11.0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
