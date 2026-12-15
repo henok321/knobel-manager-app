@@ -572,11 +572,13 @@ test.describe('a finished tournament', () => {
         playerSum,
       );
 
-      // Ranks must be a dense 1..n sequence, ordered by descending score.
-      const ranks = teamRows.map((r) => Number.parseInt(r[0] as string, 10));
-      expect(ranks).toEqual(teamRows.map((_, i) => i + 1));
+      // Competition ranking: tied teams share a rank, the next rank skips (1, 1, 3).
       const scores = teamRows.map((r) => Number(r[2]));
       expect([...scores].sort((a, b) => b - a)).toEqual(scores);
+      const ranks = teamRows.map((r) => Number.parseInt(r[0] as string, 10));
+      expect(ranks).toEqual(
+        scores.map((s) => 1 + scores.filter((o) => o > s).length),
+      );
     }
   });
 
