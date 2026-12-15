@@ -27,8 +27,11 @@ const PrintView = () => {
     error,
   } = useGetGameQuery({ gameId: numericGameId }, { skip });
   const game = gameData?.game;
-  const { data: rawTablesData, isLoading: tablesLoading } =
-    useGetGameTablesQuery({ gameId: numericGameId }, { skip });
+  const {
+    data: rawTablesData,
+    isLoading: tablesLoading,
+    isError: tablesError,
+  } = useGetGameTablesQuery({ gameId: numericGameId }, { skip });
 
   const teams = game?.teams ?? [];
   const tables = withRoundNumbers(rawTablesData?.tables ?? [], game?.rounds);
@@ -40,8 +43,8 @@ const PrintView = () => {
     return <CenterLoader />;
   }
 
-  if (!game) {
-    const notFound = skip || httpStatus(error) === 404;
+  if (!game || tablesError) {
+    const notFound = !game && (skip || httpStatus(error) === 404);
 
     return (
       <Container py="md">
