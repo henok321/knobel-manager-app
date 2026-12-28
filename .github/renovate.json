@@ -10,6 +10,9 @@
   "dependencyDashboard": true,
   "prCreation": "immediate",
   "minimumReleaseAge": "7 days",
+  "toolSettings": {
+    "minimumReleaseAgeExcludeSecurityUpdates": true
+  },
   "vulnerabilityAlerts": {
     "description": "Security updates for npm dependencies",
     "minimumReleaseAge": null,
