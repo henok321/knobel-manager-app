@@ -10,6 +10,9 @@
   "dependencyDashboard": true,
   "prCreation": "immediate",
   "minimumReleaseAge": "7 days",
+  "toolSettings": {
+    "minimumReleaseAgeExcludeSecurityUpdates": true
+  },
   "vulnerabilityAlerts": {
     "description": "Security updates for npm dependencies",
     "minimumReleaseAge": null,
@@ -20,8 +23,8 @@
     "description": "Weekly lock file maintenance",
     "enabled": true,
     "schedule": ["before 6am on wednesday"],
-    "automerge": false,
-    "dependencyDashboardApproval": true
+    "minimumReleaseAge": null,
+    "automerge": false
   },
   "packageRules": [
     {
