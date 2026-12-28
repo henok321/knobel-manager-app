@@ -33,6 +33,12 @@
       "description": "NPM Specific: Ensure lockfile integrity",
       "matchManagers": ["npm"],
       "postUpdateOptions": ["npmDedupe"]
+    },
+    {
+      "description": "Action digests change almost daily; a release age would reset with every new digest and block automerge forever",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest"],
+      "minimumReleaseAge": null
     }
   ]
 }
