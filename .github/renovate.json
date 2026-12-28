@@ -7,7 +7,9 @@
   ],
   "enabledManagers": ["npm", "github-actions"],
   "labels": ["dependencies"],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "prCreation": "immediate",
   "minimumReleaseAge": "7 days",
   "toolSettings": {
