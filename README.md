@@ -1,5 +1,8 @@
 # Knobel Manager App
 
+> [!IMPORTANT]
+> This repository has moved to [henok321/knobel-manager](https://github.com/henok321/knobel-manager/tree/main/app) and is archived. Development continues in the monorepo.
+
 [![Pipeline](https://github.com/henok321/knobel-manager-app/actions/workflows/pipeline.yml/badge.svg)](https://github.com/henok321/knobel-manager-app/actions/workflows/pipeline.yml)
 [![CodeQL](https://github.com/henok321/knobel-manager-app/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/henok321/knobel-manager-app/actions/workflows/github-code-scanning/codeql)
 [![CodeFactor](https://www.codefactor.io/repository/github/henok321/knobel-manager-app/badge)](https://www.codefactor.io/repository/github/henok321/knobel-manager-app)
